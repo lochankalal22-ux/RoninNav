@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     paths:
-      - 'RoninNav_0_1_source.zip'
+      - 'RoninNav_1_1_source.zip'
       - '.github/workflows/build-apk.yml'
 
 permissions:
@@ -39,16 +39,20 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Extract RoninNav source
-        run: unzip -o RoninNav_0_1_source.zip
+      - name: Extract RoninNav 1.1 source
+        run: |
+          unzip -o RoninNav_1_1_source.zip -d extracted
+          find extracted -name gradlew -o -name settings.gradle -o -name settings.gradle.kts
 
       - name: Build debug APK
-        run: gradle -p RoninNav_0_1 --no-daemon assembleDebug
+        run: |
+          PROJECT_DIR=$(dirname "$(find extracted -name settings.gradle -o -name settings.gradle.kts | head -n 1)")
+          gradle -p "$PROJECT_DIR" --no-daemon assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: RoninNav-debug-apk
-          path: RoninNav_0_1/app/build/outputs/apk/debug/app-debug.apk
+          name: RoninNav-1.1-debug-apk
+          path: extracted/**/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           
