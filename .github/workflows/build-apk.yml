@@ -26,12 +26,13 @@ jobs:
           java-version: '17'
 
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-                with:
+        uses: android-actions/setup-android@v4
+        with:
           accept-android-sdk-licenses: true
+          log-accepted-android-sdk-licenses: false
 
       - name: Install Android SDK 35
-        run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+        run: sdkmanager --install "platforms;android-35" "build-tools;35.0.0"
 
       - name: Set up Gradle 8.9
         uses: gradle/actions/setup-gradle@v4
@@ -39,10 +40,10 @@ jobs:
           gradle-version: '8.9'
 
       - name: Extract RoninNav source
-        run: unzip RoninNav_0_1_source.zip
+        run: unzip -o RoninNav_0_1_source.zip
 
       - name: Build debug APK
-        run: gradle -p RoninNav_0_1 assembleDebug
+        run: gradle -p RoninNav_0_1 --no-daemon assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
